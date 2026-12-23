@@ -6,6 +6,20 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="Quiz curto e acolhedor: como está sua ansiedade hoje? 5 perguntas, menos de 1 minuto, sem cadastro.">
 <link rel="icon" href="data:,">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mente Blindada">
+<meta property="og:title" content="Como está sua ansiedade hoje?">
+<meta property="og:description" content="Quiz curto e acolhedor: 5 perguntas, menos de 1 minuto, sem cadastro. Um respiro pra se enxergar com mais clareza.">
+<meta property="og:url" content="https://maxthorne.github.io/quiz-mente-blindada/">
+<meta property="og:image" content="https://maxthorne.github.io/quiz-mente-blindada/og.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mente Blindada — Como está sua ansiedade hoje?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Como está sua ansiedade hoje?">
+<meta name="twitter:description" content="Quiz curto e acolhedor: 5 perguntas, menos de 1 minuto, sem cadastro.">
+<meta name="twitter:image" content="https://maxthorne.github.io/quiz-mente-blindada/og.svg">
 <title>Como está sua ansiedade hoje? — Mente Blindada</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -225,6 +239,12 @@ legend{padding:0;width:100%}
   background:rgba(159,216,180,.08);border:1px solid rgba(159,216,180,.3);color:#cfe9d8;line-height:1.55;font-size:.96rem}
 .guarantee svg{flex:none;width:22px;height:22px;stroke:var(--ok);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
 .exit-zone{margin-top:14px;text-align:center}
+.share-zone{margin-top:16px;text-align:center}
+.share-zone .small{margin:0 0 12px}
+.btn-share{background:transparent;color:var(--gold2);border:1.5px solid var(--gold-dim);box-shadow:none}
+.btn-share:hover{border-color:var(--gold);color:var(--gold2);box-shadow:none}
+.btn-share::after{display:none}
+.btn-share svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .link-btn{background:none;border:none;color:var(--muted2);font:500 .98rem "Outfit",sans-serif;cursor:pointer;
   min-height:48px;padding:12px 20px;text-decoration:underline;text-underline-offset:4px;transition:color .3s}
 .link-btn:hover{color:var(--ink)}
@@ -346,6 +366,8 @@ footer{margin-top:38px;text-align:center;color:var(--muted2);font-size:.84rem;li
         <p class="lead">Você não precisa decidir nada agora. Se a ansiedade apertar, experimente isto: inspire contando até 4, segure por 4 e solte devagar contando até 6. Repita três vezes, sem pressa.</p>
         <p class="lead">Quando — e se — fizer sentido, o Protocolo continua aqui, no mesmo preço e com a mesma garantia.</p>
         <div style="height:26px"></div>
+        <button class="btn btn-share" type="button" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-7"/></svg><span data-share-label>Mandar pra alguém que precisa</span></button>
+        <div style="height:12px"></div>
         <button class="btn btn-ghost" id="restartBtn" type="button">Refazer o quiz</button>
       </div>
     </section>
@@ -508,7 +530,7 @@ function goTo(name,backwards){
     from.classList.remove("active","leaving");
     to.classList.toggle("backwards",!!backwards);
     to.classList.add("active");
-    current=name; updateChrome();
+    current=name; updateChrome(); saveProgress();
     window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});
     var h=to.querySelector("h1,h2"); if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true});}
     live.textContent=h?h.textContent:"";
@@ -523,6 +545,7 @@ backBtn.addEventListener("click",function(){
 document.getElementById("startBtn").addEventListener("click",function(){burst(14);next();});
 document.getElementById("toResultBtn").addEventListener("click",function(){buildResult();goTo("result");setTimeout(function(){burst(46);},450);});
 document.getElementById("restartBtn").addEventListener("click",function(){
+  clearProgress();
   QUESTIONS.forEach(function(q){answers[q.id]=q.multi?[]:null;});
   document.querySelectorAll(".opt.selected").forEach(function(el){el.classList.remove("selected");el.setAttribute("aria-pressed","false");});
   document.querySelectorAll(".continue").forEach(function(b){b.disabled=true;});
@@ -560,11 +583,13 @@ document.querySelectorAll(".opt").forEach(function(btn){
       if(idx>=0){answers[q.id].splice(idx,1);btn.classList.remove("selected");btn.setAttribute("aria-pressed","false");}
       else{answers[q.id].push(v);btn.classList.add("selected");btn.setAttribute("aria-pressed","true");burst(7,btn);}
       updateCount(q);
+      saveProgress();
     }else{
       answers[q.id]=btn.dataset.v;
       btn.parentElement.querySelectorAll(".opt").forEach(function(o){o.classList.remove("selected");o.setAttribute("aria-pressed","false");});
       btn.classList.add("selected"); btn.setAttribute("aria-pressed","true");
       burst(9,btn);
+      saveProgress();
       setTimeout(next,reduced?60:520);
     }
   });
@@ -720,6 +745,8 @@ function buildResult(){
     '<p class="lead">Nada disso é um diagnóstico — é o seu momento, nas suas palavras. E momento se atravessa melhor com um caminho curto e repetido do que com força bruta.</p>'+
   '</div>';
   html+=offerHTML(crisis);
+  html+='<div class="share-zone"><p class="small">Conhece alguém que anda ansiosa? Mandar este quiz pode ser um carinho — suas respostas não vão junto, só o convite.</p>'+
+    '<button type="button" class="btn btn-share" data-share><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 13v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-7"/></svg><span data-share-label>Mandar pra alguém que precisa</span></button></div>';
   html+='<p class="small" style="text-align:center;margin-top:18px">O Protocolo é um apoio de prática diária e não substitui acompanhamento psicológico ou médico. Se a ansiedade estiver afetando sua rotina, buscar um profissional é um passo importante.</p>';
   document.getElementById("resultContent").innerHTML=html;
   var exit=document.querySelector("[data-exit]");
@@ -764,6 +791,69 @@ function toggleBreath(){
     });
   })();
 }
+
+/* ---------- compartilhar (sem expor respostas) ---------- */
+var SHARE_URL="https://maxthorne.github.io/quiz-mente-blindada/";
+var SHARE_TEXT="Fiz um quiz curtinho e acolhedor: \u201CComo est\u00E1 sua ansiedade hoje?\u201D S\u00E3o 5 perguntas, menos de 1 minuto, sem cadastro. Achei que podia te fazer bem tamb\u00E9m \uD83D\uDC9B";
+function shareFeedback(btn,msg){
+  var label=btn.querySelector("[data-share-label]"); if(!label)return;
+  var old=label.textContent; label.textContent=msg;
+  setTimeout(function(){label.textContent=old;},2600);
+}
+document.addEventListener("click",function(e){
+  var btn=e.target.closest?e.target.closest("[data-share]"):null;
+  if(!btn)return;
+  buzz();
+  if(navigator.share){
+    navigator.share({title:"Como est\u00E1 sua ansiedade hoje? \u2014 Mente Blindada",text:SHARE_TEXT,url:SHARE_URL})
+      .catch(function(){/* pessoa cancelou: tudo bem */});
+  }else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(SHARE_TEXT+" "+SHARE_URL).then(function(){
+      shareFeedback(btn,"Link copiado \uD83D\uDC9B");
+    }).catch(function(){shareFeedback(btn,"Copie o link da barra do navegador");});
+  }else{
+    var ta=document.createElement("textarea");
+    ta.value=SHARE_TEXT+" "+SHARE_URL; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");shareFeedback(btn,"Link copiado \uD83D\uDC9B");}
+    catch(err){shareFeedback(btn,"Copie o link da barra do navegador");}
+    ta.remove();
+  }
+});
+
+/* ---------- progresso guardado na sess\u00E3o (s\u00F3 neste aparelho/aba) ---------- */
+var STORE_KEY="mente-blindada-quiz-v1";
+function saveProgress(){
+  try{
+    var empty=QUESTIONS.every(function(q){return q.multi?answers[q.id].length===0:!answers[q.id];});
+    if(current==="intro"&&empty){sessionStorage.removeItem(STORE_KEY);return;}
+    sessionStorage.setItem(STORE_KEY,JSON.stringify({answers:answers,screen:current}));
+  }catch(err){}
+}
+function clearProgress(){
+  try{sessionStorage.removeItem(STORE_KEY);}catch(err){}
+}
+(function restoreProgress(){
+  var saved=null;
+  try{saved=JSON.parse(sessionStorage.getItem(STORE_KEY)||"null");}catch(err){}
+  if(!saved||!saved.answers||!screens[saved.screen]||saved.screen==="intro")return;
+  QUESTIONS.forEach(function(q){
+    var v=saved.answers[q.id];
+    if(q.multi)answers[q.id]=Array.isArray(v)?v.filter(function(x){return q.options.some(function(o){return o.v===x;});}):[];
+    else answers[q.id]=q.options.some(function(o){return o.v===v;})?v:null;
+  });
+  document.querySelectorAll(".opt").forEach(function(btn){
+    var q=QUESTIONS.filter(function(x){return x.id===btn.dataset.q;})[0];
+    var on=q.multi?answers[q.id].indexOf(btn.dataset.v)>=0:answers[q.id]===btn.dataset.v;
+    btn.classList.toggle("selected",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+  });
+  QUESTIONS.filter(function(q){return q.multi;}).forEach(updateCount);
+  if(saved.screen==="result"||saved.screen==="goodbye")buildResult();
+  screens.intro.classList.remove("active");
+  screens[saved.screen].classList.add("active");
+  current=saved.screen;
+})();
 
 updateChrome();
 })();
